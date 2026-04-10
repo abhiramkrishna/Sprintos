@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark, abyss;
+}
+
+/* theme generator from Daisy UI
+https://daisyui.com/theme-generator/#theme=eJxtlPGOnCAQxl-FmDRpk9sJM4DAvY2r7K05Vzeo6bVN372zeLdq8U-Y3_ANH5_-KfrqForXomvfrlPxUtRDN8TTWF_Dbvt0WgrnagwnlJJLw3tXX797C_abkCBRCVIllPTjf5y2uAFMOJUJd6QzXm15-ckbx7wEL_Pz66GfQj89e2jpkKzgDDhnth332N6q-OsJlw7MA8fSs4AFReoAzzS8ShpKC7IE1rlt0xgYb7YqWkNqQBSkJVh_iOcqevHKCaUJyOxUqrreso7NSRLSCDIIDlVOZwrKJYVSCXQONJbbnj7MU6y61dgySQh5AOWz0_IK7JAr2dZtT9tfhidoPxOEhngIBI8Zmz-xX8bmJ9aKO-3Oz5nvOo6rgIc0C0kvkJ2xiAd4bs2Sa2sFckj8Lqc_q9i3_dtqPkEyEp0XToMmf0BnChqXTJDQhpO9UwgxDnG9goQUBfQcIE7C_p0Sm3tkv-KABPJr_lg17Txy5rpQT0lBgonhti1e2tA1h5Xz8LHfH9vfYX8Y7WvrWWvhPMQmPGi8f6SNJtyn62OdVv3Qjo9_j-RVEy7V3PGlpjiHl-IewyXEkT-W9-L1UnVj-PsPhdBWGw */
+@theme {
+  --font-sans: var(--font-open-sans);
+}
+
+@plugin "daisyui/theme" {
+  name: "printos-light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --font-family: var(--font-open-sans);
+  --color-base-100: oklch(97.7% 0.013 236.62);
+  --color-base-200: oklch(95.1% 0.026 236.824);
+  --color-base-300: oklch(90.1% 0.058 230.902);
+  --color-base-content: oklch(21% 0.006 285.885);
+  --color-primary: oklch(68.5% 0.169 237.323);
+  --color-primary-content: oklch(93% 0.034 272.788);
+  --color-secondary: oklch(44.3% 0.11 240.79);
+  --color-secondary-content: oklch(94% 0.028 342.258);
+  --color-accent: oklch(80.9% 0.105 251.813);
+  --color-accent-content: oklch(38% 0.063 188.416);
+  --color-neutral: oklch(26.9% 0 0);
+  --color-neutral-content: oklch(92% 0.004 286.32);
+  --color-info: oklch(77.7% 0.152 181.912);
+  --color-info-content: oklch(29% 0.066 243.157);
+  --color-success: oklch(79.2% 0.209 151.711);
+  --color-success-content: oklch(37% 0.077 168.94);
+  --color-warning: oklch(82.8% 0.189 84.429);
+  --color-warning-content: oklch(41% 0.112 45.904);
+  --color-error: oklch(70.4% 0.191 22.216);
+  --color-error-content: oklch(27% 0.105 12.094);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
