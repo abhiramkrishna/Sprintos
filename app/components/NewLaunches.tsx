@@ -5,16 +5,18 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import Link from 'next/link';
+
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
 const NEW_LAUNCHES = [
-  { id: 1, title: "Eco-Friendly Mailers", image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=400&q=80" },
-  { id: 2, title: "Holographic Stickers", image: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=400&q=80" },
-  { id: 3, title: "Embroidered Caps", image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=400&q=80" },
-  { id: 4, title: "Metallic Business Cards", image: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=400&q=80" },
-  { id: 5, title: "Custom Water Bottles", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=400&q=80" }
+  { id: 1, title: "Eco-Friendly Mailers", image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=400&q=80", category: "Packaging" },
+  { id: 2, title: "Holographic Stickers", image: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=400&q=80", category: "Stationery" },
+  { id: 3, title: "Embroidered Caps", image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=400&q=80", category: "Apparel" },
+  { id: 4, title: "Metallic Business Cards", image: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=400&q=80", category: "Stationery" },
+  { id: 5, title: "Custom Water Bottles", image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=400&q=80", category: "Drinkware" }
 ];
 
 export default function NewLaunches() {
@@ -43,7 +45,8 @@ export default function NewLaunches() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {NEW_LAUNCHES.map((item) => (
-            <div 
+            <Link 
+              href={item.category === "Apparel" ? "/products/apparel" : "/categories"}
               key={item.id} 
               className="launch-card flex items-center p-4 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow cursor-pointer group"
             >
@@ -54,7 +57,7 @@ export default function NewLaunches() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-brand mb-1 block">New</span>
                 <h4 className="font-bold text-slate-900 group-hover:text-brand transition-colors line-clamp-2">{item.title}</h4>
               </div>
-            </div>
+            </Link>
           ))}
           
           {/* Promotional Banner (6th Item) */}

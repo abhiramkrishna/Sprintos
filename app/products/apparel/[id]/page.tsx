@@ -366,18 +366,18 @@ export default function ProductDetailPage({
             <Link href="/products/apparel" className="btn btn-ghost btn-sm text-primary hover:bg-primary/10">View All</Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {PRODUCTS.filter(p => p.id !== product.id).slice(0, 4).map(recommended => (
-              <Link href={`/products/apparel/${recommended.id}`} key={recommended.id} className="group p-4 rounded-2xl border border-base-200 bg-white hover:shadow-xl hover:border-primary/30 transition-all duration-300">
-                <div className="relative aspect-square mb-4 overflow-hidden rounded-xl bg-base-200">
+              <Link href={`/products/apparel/${recommended.id}`} key={recommended.id} className="group p-2 sm:p-4 rounded-2xl border border-base-200 bg-white hover:shadow-xl hover:border-primary/30 transition-all duration-300">
+                <div className="relative aspect-square mb-2 sm:mb-4 overflow-hidden rounded-xl bg-base-200">
                   <img src={recommended.image} alt={recommended.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute top-2 left-2 px-2 py-1 bg-white/90 backdrop-blur-sm rounded-md text-[10px] font-bold text-slate-800 tracking-wider">
+                  <div className="absolute top-2 left-2 px-2 py-1 bg-white/90 backdrop-blur-sm rounded-md text-[10px] font-bold text-slate-800 tracking-wider hidden sm:block">
                     {recommended.category}
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-bold text-base-content line-clamp-1 group-hover:text-primary transition-colors">{recommended.title}</h3>
-                  <p className="text-primary font-black text-lg">{recommended.price}</p>
+                  <h3 className="font-bold text-sm sm:text-base text-base-content line-clamp-1 group-hover:text-primary transition-colors">{recommended.title}</h3>
+                  <p className="text-primary font-black text-sm sm:text-lg">{recommended.price}</p>
                 </div>
               </Link>
             ))}

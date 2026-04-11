@@ -4,6 +4,8 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import Link from 'next/link';
+
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
@@ -48,8 +50,8 @@ function CategoryMorphCard({ cat, index }: { cat: { id: number, title: string, i
   }, [isHovered, baseShape]);
 
   return (
-    <a 
-      href="#"
+    <Link 
+      href={cat.title === "Apparel" ? "/products/apparel" : "/categories"}
       className="category-card group cursor-pointer flex flex-col items-center focus:outline-none focus-visible:ring-4 focus-visible:ring-brand rounded-3xl p-2"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -75,7 +77,7 @@ function CategoryMorphCard({ cat, index }: { cat: { id: number, title: string, i
       <h4 className="mt-8 text-2xl font-bold text-slate-900 text-center group-hover:text-brand transition-colors">
         {cat.title}
       </h4>
-    </a>
+    </Link>
   );
 }
 

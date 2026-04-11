@@ -7,6 +7,7 @@ import React, {
   useMemo,
   KeyboardEvent,
 } from "react";
+import Link from 'next/link';
 import Icon from "@mdi/react";
 import { mdiArrowRight } from "@mdi/js";
 import gsap from "gsap";
@@ -396,8 +397,8 @@ export default function Hero() {
 
       {/* Active card CTA */}
       <div className="mt-6 md:mt-8 relative z-10 flex flex-col items-center gap-[14px]">
-        <a
-          href="#"
+        <Link
+          href={HERO_CARDS[activeIdx]?.label === "All Products" ? "/categories" : HERO_CARDS[activeIdx]?.label === "Apparel" ? "/products/apparel" : "/categories"}
           aria-label={`Shop ${HERO_CARDS[activeIdx]?.label}`}
           className="inline-flex items-center gap-2 text-white font-bold text-[15px] px-8 py-3.5 rounded-full transition-all duration-300 tracking-tight no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-brand hover:-translate-y-1 hover:scale-105"
           style={{
@@ -418,7 +419,7 @@ export default function Hero() {
             className="text-xl"
             aria-hidden="true"
           />
-        </a>
+        </Link>
       </div>
     </section>
   );

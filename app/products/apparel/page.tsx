@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Icon from '@mdi/react';
-import { mdiFilterVariant, mdiChevronRight } from '@mdi/js';
+import { mdiFilterVariant, mdiChevronRight, mdiHeartOutline, mdiCartOutline } from '@mdi/js';
 
 import { APPAREL_CATEGORIES, PRODUCTS } from './data';
 
@@ -138,30 +138,40 @@ export default function ApparelProductsPage() {
 
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-6">
               {paginatedProducts.length > 0 ? paginatedProducts.map(product => (
-                <div key={product.id} className="card bg-white w-full shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden group flex flex-col h-full">
-                  <figure className="relative h-64 overflow-hidden bg-slate-100">
-                    <Link href={`/products/apparel/${product.id}`}>
+                <div key={product.id} className="card bg-white w-full shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden group flex flex-col h-full rounded-2xl relative">
+                  <figure className="relative h-48 sm:h-64 overflow-hidden bg-slate-50">
+                    <Link href={`/products/apparel/${product.id}`} className="w-full h-full block">
                       <img
                         src={product.image}
                         alt={product.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     </Link>
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-3 left-3 hidden sm:block">
                       <span className="badge border-none bg-white text-xs font-bold px-3 py-2 text-slate-800 shadow-sm">{product.category}</span>
                     </div>
+                    {/* Mobile heart icon outline */}
+                    <button className="absolute top-3 right-3 text-slate-400 hover:text-red-500 sm:hidden bg-white/70 backdrop-blur-md p-1.5 rounded-full z-10 transition-colors shadow-sm border border-slate-100/50">
+                      <Icon path={mdiHeartOutline} size={0.7} />
+                    </button>
                   </figure>
-                  <div className="card-body p-6 flex flex-col flex-1">
-                    <Link href={`/products/apparel/${product.id}`} className="card-title text-lg font-bold text-slate-900 group-hover:text-brand transition-colors line-clamp-1">
+                  <div className="card-body p-3 sm:p-6 flex flex-col flex-1">
+                    <Link href={`/products/apparel/${product.id}`} className="card-title text-sm sm:text-lg font-bold text-slate-900 group-hover:text-brand transition-colors line-clamp-1 leading-tight sm:leading-normal">
                       {product.title}
                     </Link>
-                    <p className="text-slate-500 text-sm line-clamp-2 mt-1 mb-4 flex-1">
+                    <p className="text-slate-500 text-sm line-clamp-2 mt-1 mb-4 flex-1 hidden sm:block">
                       {product.description}
                     </p>
-                    <div className="flex items-center justify-between mt-auto">
-                      <span className="text-xl font-black text-slate-900">{product.price}</span>
+                    <div className="flex items-end justify-between mt-auto pt-2 sm:pt-0">
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-slate-300 font-semibold tracking-wide sm:hidden leading-none mb-1">Price:</span>
+                        <span className="text-sm sm:text-xl font-black text-slate-900 leading-none">{product.price}</span>
+                      </div>
                       <div className="card-actions justify-end">
-                        <Link href={`/products/apparel/${product.id}`} className="btn btn-primary btn-sm px-6 rounded-full">Buy Now</Link>
+                        <Link href={`/products/apparel/${product.id}`} className="btn bg-[#2a0e8d] hover:bg-[#1f096a] text-white border-none w-8 h-8 sm:w-10 sm:h-10 min-h-0 p-0 rounded-lg flex items-center justify-center sm:hidden shadow-md">
+                          <Icon path={mdiCartOutline} size={0.7} />
+                        </Link>
+                        <Link href={`/products/apparel/${product.id}`} className="btn btn-primary btn-sm px-6 rounded-full hidden sm:inline-flex">Buy Now</Link>
                       </div>
                     </div>
                   </div>
