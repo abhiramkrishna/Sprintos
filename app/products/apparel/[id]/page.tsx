@@ -23,6 +23,9 @@ export default function ProductDetailPage({
   const [printSize, setPrintSize] = useState("4 x 4 in");
   const [locations, setLocations] = useState(["Trivandrum"]);
 
+  // This toggle hides the configuration section as requested
+  const showConfig = false;
+
   const currentQuantity = orderType === "bulk"
     ? Math.max(0, Object.values(bulkQuantities).reduce((a, b) => a + b, 0))
     : quantity;
@@ -35,14 +38,6 @@ export default function ProductDetailPage({
     setSelectedSizes(prev =>
       prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]
     );
-  };
-
-  const handleRemoveLocation = (loc: string) => {
-    setLocations(locations.filter(l => l !== loc));
-  };
-
-  const handleAddLocation = () => {
-    if (!locations.includes("New Location")) setLocations([...locations, "New Location"]);
   };
 
   if (!product) {
@@ -75,7 +70,7 @@ export default function ProductDetailPage({
           <Icon path={mdiArrowLeft} size={0.8} /> Back to Products
         </Link>
 
-        <div className="card lg:card-side bg-base-100 shadow-xl items-start border border-base-200">
+        <div className="card lg:card-side bg-base-100 shadow-xl items-start border border-base-200 overflow-hidden">
           {/* Product Image Area */}
           <figure className="w-full lg:w-1/2 p-8 lg:p-16 bg-base-200/30 flex items-center justify-center">
             <img
@@ -126,174 +121,161 @@ export default function ProductDetailPage({
               </div>
             </div>
 
-            <div className="divider font-medium text-base-content/50">Configure Your Order</div>
+            {showConfig && (
+              <>
+                <div className="divider font-medium text-base-content/50">Configure Your Order</div>
 
-            {/* Configuration Form */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Fabric Colour */}
-              <label className="form-control w-full" htmlFor="fabric-color">
-                <div className="label">
-                  <span className="label-text font-bold">Fabric Colour</span>
-                </div>
-                <select id="fabric-color" value={fabricColor} onChange={e => setFabricColor(e.target.value)} className="select select-bordered w-full bg-base-50">
-                  <option>White</option>
-                  <option>Black</option>
-                  <option>Navy Blue</option>
-                  <option>Grey Melange</option>
-                </select>
-              </label>
-
-              {/* Front Print Size */}
-              <label className="form-control w-full" htmlFor="print-size">
-                <div className="label">
-                  <span className="label-text font-bold">Front Print Size</span>
-                </div>
-                <select id="print-size" value={printSize} onChange={e => setPrintSize(e.target.value)} className="select select-bordered w-full bg-base-50">
-                  <option>4 x 4 in</option>
-                  <option>10 x 10 in</option>
-                  <option>A4 Size</option>
-                </select>
-              </label>
-
-              {/* Quantity */}
-              <label className="form-control w-full md:col-span-2 md:w-1/2 md:pr-2" htmlFor="total-qty">
-                <div className="label">
-                  <span className="label-text font-bold">Total Quantity</span>
-                  {orderType === "bulk" && <span className="label-text-alt text-brand">Auto-calculated</span>}
-                </div>
-                <input
-                  id="total-qty"
-                  type="number"
-                  value={currentQuantity}
-                  onChange={e => orderType === "normal" && setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                  className={`input input-bordered w-full ${orderType === "bulk" ? "bg-base-200 cursor-not-allowed opacity-70" : "bg-base-50"}`}
-                  min="1" max="3000"
-                  readOnly={orderType === "bulk"}
-                />
-                <div className="label">
-                  <span className="label-text-alt text-base-content/60 leading-tight">Choose between 1 - 3000. For higher quantities, contact Sales.</span>
-                </div>
-              </label>
-
-              {/* Order Type Selection */}
-              <div className="form-control w-full md:col-span-2 mt-2">
-                <div className="label pb-2">
-                  <span className="label-text font-bold">Order Type</span>
-                </div>
-                <div className="join w-full max-w-xs shadow-sm bg-base-200/50 p-1 rounded-lg">
-                  <input
-                    type="radio"
-                    name="orderType"
-                    aria-label="Normal Order"
-                    className="btn join-item flex-1 bg-white hover:bg-primary/10 hover:text-primary text-base-content checked:bg-primary checked:text-white checked:border-primary border-none shadow-sm h-10 min-h-0 text-sm font-semibold rounded-md transition-all"
-                    checked={orderType === "normal"}
-                    onChange={() => setOrderType("normal")}
-                  />
-                  <input
-                    type="radio"
-                    name="orderType"
-                    aria-label="Bulk Order"
-                    className="btn join-item flex-1 bg-white hover:bg-primary/10 hover:text-primary text-base-content checked:bg-primary checked:text-white checked:border-primary border-none shadow-sm h-10 min-h-0 text-sm font-semibold rounded-md transition-all"
-                    checked={orderType === "bulk"}
-                    onChange={() => setOrderType("bulk")}
-                  />
-                </div>
-
-                {orderType === "normal" && (
-                  <div className="mt-6 form-control w-full">
-                    <span className="label-text font-bold mb-3 block">Select Sizes</span>
-                    <div className="flex flex-wrap gap-3">
-                      {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
-                        <button
-                          key={size}
-                          type="button"
-                          onClick={() => toggleSizeSelection(size)}
-                          className={`btn btn-sm px-6 rounded-full border ${selectedSizes.includes(size) ? 'bg-primary text-white border-primary shadow-md hover:bg-primary/90' : 'bg-white text-base-content border-base-300 shadow-sm hover:border-primary/50'}`}
-                        >
-                          {size}
-                        </button>
-                      ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <label className="form-control w-full" htmlFor="fabric-color">
+                    <div className="label">
+                      <span className="label-text font-bold">Fabric Colour</span>
                     </div>
-                  </div>
-                )}
+                    <select id="fabric-color" value={fabricColor} onChange={e => setFabricColor(e.target.value)} className="select select-bordered w-full bg-base-50">
+                      <option>White</option>
+                      <option>Black</option>
+                      <option>Navy Blue</option>
+                      <option>Grey Melange</option>
+                    </select>
+                  </label>
 
-                {orderType === "bulk" && (
-                  <div className="mt-6 form-control w-full">
-                    <span className="label-text font-bold mb-3 block">Configure Quantities</span>
-                    <div className="overflow-x-auto p-5 border border-base-200 rounded-xl shadow-sm bg-base-50">
-                      <div className="flex gap-8 min-w-max justify-start md:justify-around">
-                        {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
-                          <div key={size} className="flex flex-col items-center gap-3">
-                            <span className="font-bold text-base-content/70 w-10 text-center">{size}</span>
-                            <div className="join border border-base-300 shadow-sm rounded-lg bg-white h-9">
-                              <button
-                                type="button"
-                                className="join-item btn flex-1 h-full min-h-0 px-2.5 bg-base-100 hover:bg-base-200 border-none transition-colors"
-                                onClick={() => handleBulkSizeChange(size, Math.max(0, (bulkQuantities[size as keyof typeof bulkQuantities] || 0) - 1))}
-                              ><span className="text-lg font-medium opacity-70">-</span></button>
-                              <input
-                                type="number"
-                                value={bulkQuantities[size as keyof typeof bulkQuantities] || 0}
-                                onChange={e => handleBulkSizeChange(size, parseInt(e.target.value) || 0)}
-                                className="join-item input input-sm w-12 text-center px-0 border-none bg-base-50 h-full !outline-none font-semibold text-base-content"
-                                min="0"
-                              />
-                              <button
-                                type="button"
-                                className="join-item btn flex-1 h-full min-h-0 px-2.5 bg-base-100 hover:bg-base-200 border-none transition-colors"
-                                onClick={() => handleBulkSizeChange(size, (bulkQuantities[size as keyof typeof bulkQuantities] || 0) + 1)}
-                              ><span className="text-lg font-medium opacity-70">+</span></button>
-                            </div>
-                          </div>
-                        ))}
+                  <label className="form-control w-full" htmlFor="print-size">
+                    <div className="label">
+                      <span className="label-text font-bold">Front Print Size</span>
+                    </div>
+                    <select id="print-size" value={printSize} onChange={e => setPrintSize(e.target.value)} className="select select-bordered w-full bg-base-50">
+                      <option>4 x 4 in</option>
+                      <option>10 x 10 in</option>
+                      <option>A4 Size</option>
+                    </select>
+                  </label>
+
+                  <label className="form-control w-full md:col-span-2 md:w-1/2 md:pr-2" htmlFor="total-qty">
+                    <div className="label">
+                      <span className="label-text font-bold">Total Quantity</span>
+                      {orderType === "bulk" && <span className="label-text-alt text-brand">Auto-calculated</span>}
+                    </div>
+                    <input
+                      id="total-qty"
+                      type="number"
+                      value={currentQuantity}
+                      onChange={e => orderType === "normal" && setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                      className={`input input-bordered w-full ${orderType === "bulk" ? "bg-base-200 cursor-not-allowed opacity-70" : "bg-base-50"}`}
+                      min="1" max="3000"
+                      readOnly={orderType === "bulk"}
+                    />
+                  </label>
+
+                  <div className="form-control w-full md:col-span-2 mt-2">
+                    <div className="label pb-2">
+                      <span className="label-text font-bold">Order Type</span>
+                    </div>
+                    <div className="join w-full max-w-xs shadow-sm bg-base-200/50 p-1 rounded-lg">
+                      <input
+                        type="radio"
+                        name="orderType"
+                        aria-label="Normal Order"
+                        className="btn join-item flex-1 bg-white hover:bg-primary/10 hover:text-primary text-base-content checked:bg-primary checked:text-white checked:border-primary border-none shadow-sm h-10 min-h-0 text-sm font-semibold rounded-md"
+                        checked={orderType === "normal"}
+                        onChange={() => setOrderType("normal")}
+                      />
+                      <input
+                        type="radio"
+                        name="orderType"
+                        aria-label="Bulk Order"
+                        className="btn join-item flex-1 bg-white hover:bg-primary/10 hover:text-primary text-base-content checked:bg-primary checked:text-white checked:border-primary border-none shadow-sm h-10 min-h-0 text-sm font-semibold rounded-md"
+                        checked={orderType === "bulk"}
+                        onChange={() => setOrderType("bulk")}
+                      />
+                    </div>
+
+                    {orderType === "normal" && (
+                      <div className="mt-6 form-control w-full">
+                        <span className="label-text font-bold mb-3 block">Select Sizes</span>
+                        <div className="flex flex-wrap gap-3">
+                          {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
+                            <button
+                              key={size}
+                              type="button"
+                              onClick={() => toggleSizeSelection(size)}
+                              className={`btn btn-sm px-6 rounded-full border ${selectedSizes.includes(size) ? 'bg-primary text-white border-primary shadow-md hover:bg-primary/90' : 'bg-white text-base-content border-base-300 shadow-sm hover:border-primary/50'}`}
+                            >
+                              {size}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+                    )}
 
-            <div className="divider mb-0 mt-2"></div>
-
-            {/* Price & Action */}
-            <div className="flex flex-col xl:flex-row xl:items-end gap-6 justify-between mt-2">
-              <div className="stats shadow-sm border border-base-200 bg-base-50 flex-1">
-                <div className="stat">
-                  <div className="stat-title font-medium text-base-content/70">Total Price</div>
-                  <div className="stat-value text-primary py-1">
-                    {`₹${(parseFloat(product.price.replace(/[^0-9.]/g, '')) * Math.max(1, currentQuantity)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                  </div>
-                  <div className="stat-desc text-base-content/70">inclusive of all taxes, {currentQuantity} Qty</div>
-                  <div className="stat-actions mt-2">
-                    <button className="btn btn-xs btn-ghost text-primary px-0 hover:bg-transparent hover:underline">Bulk Discounts? Enquire Now</button>
+                    {orderType === "bulk" && (
+                      <div className="mt-6 form-control w-full">
+                        <span className="label-text font-bold mb-3 block">Configure Quantities</span>
+                        <div className="overflow-x-auto p-5 border border-base-200 rounded-xl bg-base-50">
+                          <div className="flex gap-8 min-w-max justify-around">
+                            {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
+                              <div key={size} className="flex flex-col items-center gap-3">
+                                <span className="font-bold text-base-content/70 w-10 text-center">{size}</span>
+                                <div className="join border border-base-300 shadow-sm rounded-lg bg-white h-9">
+                                  <button
+                                    type="button"
+                                    className="join-item btn flex-1 h-full min-h-0 px-2.5 bg-base-100 hover:bg-base-200 border-none"
+                                    onClick={() => handleBulkSizeChange(size, Math.max(0, (bulkQuantities[size as keyof typeof bulkQuantities] || 0) - 1))}
+                                  >-</button>
+                                  <input
+                                    type="number"
+                                    value={bulkQuantities[size as keyof typeof bulkQuantities] || 0}
+                                    onChange={e => handleBulkSizeChange(size, parseInt(e.target.value) || 0)}
+                                    className="join-item input input-sm w-12 text-center px-0 border-none bg-base-50 h-full !outline-none font-semibold"
+                                    min="0"
+                                  />
+                                  <button
+                                    type="button"
+                                    className="join-item btn flex-1 h-full min-h-0 px-2.5 bg-base-100 hover:bg-base-200 border-none"
+                                    onClick={() => handleBulkSizeChange(size, (bulkQuantities[size as keyof typeof bulkQuantities] || 0) + 1)}
+                                  >+</button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 flex-1 w-full justify-end xl:pb-2">
-                <button className="btn btn-primary flex-1 shadow-lg shadow-primary/30">
-                  <Icon path={mdiUpload} size={0.8} /> Upload Files
-                </button>
-                <button
-                  className="btn btn-outline btn-primary flex-1 border-2"
-                  onClick={() => alert("Design Studio feature coming soon!")}
-                >
-                  <Icon path={mdiPencilRuler} size={0.8} /> Design
-                </button>
-              </div>
-            </div>
+                <div className="divider mb-0 mt-2"></div>
 
-            {/* Delivery Estimate */}
-            <div className="form-control w-full mt-2">
-              <div className="label">
-                <span className="label-text font-bold">Estimate Delivery</span>
-              </div>
-              <div className="join w-full max-w-sm shadow-sm border border-base-200 rounded-lg">
-                <input type="text" placeholder="Enter Pincode" maxLength={6} className="input join-item w-full bg-base-50 focus:outline-none" />
-                <button className="btn btn-neutral join-item px-8">Check</button>
-              </div>
-            </div>
+                <div className="flex flex-col xl:flex-row xl:items-end gap-6 justify-between mt-2">
+                  <div className="stats shadow-sm border border-base-200 bg-base-50 flex-1">
+                    <div className="stat">
+                      <div className="stat-title font-medium text-base-content/70">Total Price</div>
+                      <div className="stat-value text-primary py-1">
+                        {`₹${(parseFloat(product.price.replace(/[^0-9.]/g, '')) * Math.max(1, currentQuantity)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                      </div>
+                      <div className="stat-desc text-base-content/70">inclusive of all taxes, {currentQuantity} Qty</div>
+                    </div>
+                  </div>
 
+                  <div className="flex flex-col sm:flex-row gap-4 flex-1 w-full justify-end xl:pb-2">
+                    <button className="btn btn-primary flex-1 shadow-lg shadow-primary/30">
+                      <Icon path={mdiUpload} size={0.8} /> Upload Files
+                    </button>
+                    <button className="btn btn-outline btn-primary flex-1 border-2">
+                      <Icon path={mdiPencilRuler} size={0.8} /> Design
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-control w-full mt-2">
+                  <div className="label">
+                    <span className="label-text font-bold">Estimate Delivery</span>
+                  </div>
+                  <div className="join w-full max-w-sm shadow-sm border border-base-200 rounded-lg overflow-hidden">
+                    <input type="text" placeholder="Enter Pincode" maxLength={6} className="input join-item w-full bg-base-50 focus:outline-none" />
+                    <button className="btn btn-neutral join-item px-8">Check</button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -301,8 +283,6 @@ export default function ProductDetailPage({
         <div className="mt-16">
           <h2 className="text-3xl font-black text-base-content mb-8">Customer Reviews</h2>
           <div className="flex flex-col lg:flex-row gap-12">
-
-            {/* Rating Summary */}
             <div className="lg:w-1/3 space-y-4">
               <div className="flex items-center gap-4">
                 <span className="text-6xl font-black text-base-content">4.8</span>
@@ -323,14 +303,13 @@ export default function ProductDetailPage({
                     <span className="w-4">{stars}</span>
                     <Icon path={mdiStar} size={0.6} className="text-base-content/40" />
                     <progress className="progress progress-primary w-full bg-base-200" value={[85, 10, 2, 2, 1][idx]} max="100"></progress>
-                    <span className="w-8 text-right">{[85, 10, 2, 2, 1][idx]}%</span>
+                    <span className="w-8 text-right font-bold text-xs">{[85, 10, 2, 2, 1][idx]}%</span>
                   </div>
                 ))}
               </div>
               <button className="btn btn-outline btn-block mt-4">Write a Review</button>
             </div>
 
-            {/* Review List */}
             <div className="lg:w-2/3 space-y-6">
               {[
                 { name: "Rahul S.", rating: 5, date: "October 12, 2025", title: "Excellent quality and fit", body: "I ordered 50 of these for our company event. The fabric is premium, doesn't shrink after washing, and the printing quality was spot on." },
@@ -383,7 +362,6 @@ export default function ProductDetailPage({
             ))}
           </div>
         </div>
-
       </div>
     </main>
   );
