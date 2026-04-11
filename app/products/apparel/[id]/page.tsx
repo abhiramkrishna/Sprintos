@@ -3,7 +3,7 @@
 import React, { useState, use } from 'react';
 import Link from 'next/link';
 import Icon from '@mdi/react';
-import { mdiArrowLeft, mdiShareVariant, mdiClose, mdiInformationOutline, mdiUpload, mdiPencilRuler } from '@mdi/js';
+import { mdiArrowLeft, mdiShareVariant, mdiClose, mdiInformationOutline, mdiUpload, mdiPencilRuler, mdiStar, mdiStarHalf, mdiStarOutline } from '@mdi/js';
 import { PRODUCTS } from '../data';
 
 export default function ProductDetailPage({
@@ -274,8 +274,11 @@ export default function ProductDetailPage({
                 <button className="btn btn-primary flex-1 shadow-lg shadow-primary/30">
                   <Icon path={mdiUpload} size={0.8} /> Upload Files
                 </button>
-                <button className="btn btn-outline flex-1 border-2">
-                  <Icon path={mdiPencilRuler} size={0.8} /> Create Design
+                <button
+                  className="btn btn-outline btn-primary flex-1 border-2"
+                  onClick={() => alert("Design Studio feature coming soon!")}
+                >
+                  <Icon path={mdiPencilRuler} size={0.8} /> Design
                 </button>
               </div>
             </div>
@@ -293,6 +296,94 @@ export default function ProductDetailPage({
 
           </div>
         </div>
+
+        {/* Reviews and Ratings Section */}
+        <div className="mt-16">
+          <h2 className="text-3xl font-black text-base-content mb-8">Customer Reviews</h2>
+          <div className="flex flex-col lg:flex-row gap-12">
+
+            {/* Rating Summary */}
+            <div className="lg:w-1/3 space-y-4">
+              <div className="flex items-center gap-4">
+                <span className="text-6xl font-black text-base-content">4.8</span>
+                <div className="flex flex-col gap-1">
+                  <div className="flex text-yellow-400">
+                    <Icon path={mdiStar} size={1.2} />
+                    <Icon path={mdiStar} size={1.2} />
+                    <Icon path={mdiStar} size={1.2} />
+                    <Icon path={mdiStar} size={1.2} />
+                    <Icon path={mdiStarHalf} size={1.2} />
+                  </div>
+                  <span className="text-sm font-medium text-base-content/60">Based on 124 reviews</span>
+                </div>
+              </div>
+              <div className="space-y-2 w-full max-w-sm">
+                {[5, 4, 3, 2, 1].map((stars, idx) => (
+                  <div key={stars} className="flex items-center gap-3 text-sm font-medium text-base-content/70">
+                    <span className="w-4">{stars}</span>
+                    <Icon path={mdiStar} size={0.6} className="text-base-content/40" />
+                    <progress className="progress progress-primary w-full bg-base-200" value={[85, 10, 2, 2, 1][idx]} max="100"></progress>
+                    <span className="w-8 text-right">{[85, 10, 2, 2, 1][idx]}%</span>
+                  </div>
+                ))}
+              </div>
+              <button className="btn btn-outline btn-block mt-4">Write a Review</button>
+            </div>
+
+            {/* Review List */}
+            <div className="lg:w-2/3 space-y-6">
+              {[
+                { name: "Rahul S.", rating: 5, date: "October 12, 2025", title: "Excellent quality and fit", body: "I ordered 50 of these for our company event. The fabric is premium, doesn't shrink after washing, and the printing quality was spot on." },
+                { name: "Priya M.", rating: 5, date: "September 28, 2025", title: "Highly recommended!", body: "Very fast delivery and the colours are exactly as shown on the screen. The bio-wash really makes a difference in softness." },
+                { name: "Anand K.", rating: 4, date: "September 15, 2025", title: "Good but sizes run slightly small", body: "The quality is great, but I would suggest ordering one size up if you prefer a looser fit. Otherwise, perfect." }
+              ].map((review, idx) => (
+                <div key={idx} className="bg-base-100 p-6 rounded-2xl shadow-sm border border-base-200">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex text-yellow-400">
+                      {[...Array(5)].map((_, i) => (
+                        <Icon key={i} path={i < review.rating ? mdiStar : mdiStarOutline} size={0.8} />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-base-content/50">{review.date}</span>
+                  </div>
+                  <h4 className="font-bold text-lg text-base-content mb-1">{review.title}</h4>
+                  <p className="text-base-content/80 text-sm mb-4 leading-relaxed">{review.body}</p>
+                  <p className="text-sm font-medium text-base-content/60">Reviewed by {review.name}</p>
+                </div>
+              ))}
+              <button className="btn btn-ghost w-full hover:bg-base-200/50">Load More Reviews</button>
+            </div>
+          </div>
+        </div>
+
+        {/* Top Recommendations Section */}
+        <div className="mt-20">
+          <div className="flex justify-between items-end mb-8">
+            <div>
+              <h2 className="text-3xl font-black text-base-content tracking-tight">Top Recommendations</h2>
+              <p className="text-base-content/70 mt-1">Frequently bought together with {product.title}</p>
+            </div>
+            <Link href="/products/apparel" className="btn btn-ghost btn-sm text-primary hover:bg-primary/10">View All</Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {PRODUCTS.filter(p => p.id !== product.id).slice(0, 4).map(recommended => (
+              <Link href={`/products/apparel/${recommended.id}`} key={recommended.id} className="group p-4 rounded-2xl border border-base-200 bg-white hover:shadow-xl hover:border-primary/30 transition-all duration-300">
+                <div className="relative aspect-square mb-4 overflow-hidden rounded-xl bg-base-200">
+                  <img src={recommended.image} alt={recommended.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute top-2 left-2 px-2 py-1 bg-white/90 backdrop-blur-sm rounded-md text-[10px] font-bold text-slate-800 tracking-wider">
+                    {recommended.category}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-bold text-base-content line-clamp-1 group-hover:text-primary transition-colors">{recommended.title}</h3>
+                  <p className="text-primary font-black text-lg">{recommended.price}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
       </div>
     </main>
   );
