@@ -25,7 +25,7 @@ const CATEGORIES = [
     title: "Stationery",
     description: "Professional business cards, flyers, and marketing materials that make an impact.",
     icon: mdiNotebookOutline,
-    image: "https://images.unsplash.com/photo-1586075010633-24701af6e47f?auto=format&fit=crop&w=800&q=80",
+    image: "https://i.ibb.co/fzTJ5CYS/school-stationery-with-accessories.jpg",
     color: "bg-indigo-500",
     links: ["Business Cards", "Flyers", "Postcards", "Brochures", "Letterheads"]
   },
@@ -33,7 +33,7 @@ const CATEGORIES = [
     title: "Packaging",
     description: "Custom boxes, labels, and shipping materials designed to protect and impress.",
     icon: mdiPackageVariantClosed,
-    image: "https://images.unsplash.com/photo-15a20330a-d38b-4e7a-9742-87859b32cb32?auto=format&fit=crop&w=800&q=80",
+    image: "https://i.ibb.co/wrFTKtGL/packaging.jpg",
     color: "bg-orange-500",
     links: ["Mailer Boxes", "Product Boxes", "Shipping Boxes", "Roll Labels", "Sheet Stickers"]
   },
@@ -158,7 +158,8 @@ export default function CategoriesPage() {
                   <div className="relative w-full aspect-video overflow-hidden rounded-xl">
                     <img
                       src={category.image}
-                      alt={category.title}
+                      alt={`${category.title} Category`}
+                      loading="lazy"
                       className="w-full h-full object-cover" />
                   </div>
                 </figure>
@@ -174,7 +175,7 @@ export default function CategoriesPage() {
 
                   <div className="card-actions w-full mt-2">
                     <Link
-                      href={category.title === 'Apparel' ? '/products/apparel' : '#'}
+                      href={category.title === 'Apparel' ? '/products/apparel' : `/categories`}
                       className="btn btn-primary btn-block rounded-lg shadow-sm"
                     >
                       View Catalog

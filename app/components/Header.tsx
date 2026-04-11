@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Logo from "./ui/Logo";
 import Icon from '@mdi/react';
@@ -59,20 +59,41 @@ const MEGA_MENU_DATA: Record<string, { title: string; links: string[] }[]> = {
   ]
 };
 
-// Dynamically build "All Products"
-MEGA_MENU_DATA["All Products"] = Object.keys(MEGA_MENU_DATA).map(key => ({
-  title: key,
-  links: MEGA_MENU_DATA[key].map(section => section.title)
-}));
+const PROMO_IMAGES: Record<string, string> = {
+  "Apparel": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=400&q=80",
+  "Photo Gifts": "https://images.unsplash.com/photo-1513519245088-0e12902e35a6?auto=format&fit=crop&w=400&q=80",
+  "Stationery": "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=400&q=80",
+  "Drinkware": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80",
+  "Corporate Gifts": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80",
+  "Packaging": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=400&q=80",
+  "Signage": "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=400&q=80",
+  "default": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=400&q=80"
+};
+
+// Dynamically build "All Products" safely
+const FULL_MENU_DATA: Record<string, { title: string; links: string[] }[]> = {
+  ...MEGA_MENU_DATA,
+  "All Products": Object.keys(MEGA_MENU_DATA).map(key => ({
+    title: key,
+    links: MEGA_MENU_DATA[key].map(section => section.title)
+  }))
+};
 
 export default function Header({ children }: { children?: React.ReactNode }) {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const closeDrawer = () => {
+    const drawer = document.getElementById('mobile-menu-drawer') as HTMLInputElement | null;
+    if (drawer) drawer.checked = false;
+  };
+
   return (
     <div className="drawer z-50">
       <input id="mobile-menu-drawer" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content flex flex-col">
-        <header className="sticky top-0 py-4 z-50 bg-white shadow-sm flex flex-col">
+        <header className="sticky top-0 pt-6 pb-2 z-50 bg-white shadow-sm flex flex-col gap-y-6">
           {/* Top Bar (Logo, Search, Icons) */}
-          <div className="w-9/10 max-w-7xl mx-auto flex justify-between">
+          <div className="w-[90%] max-w-7xl mx-auto flex justify-between">
             <Link href="/" className="flex items-center gap-2 cursor-pointer z-20">
               <Logo />
               <span className="hidden md:block text-2xl font-black tracking-normal text-slate-900">Printos</span>
@@ -81,10 +102,12 @@ export default function Header({ children }: { children?: React.ReactNode }) {
             <div className="hidden lg:flex flex-1 max-w-xl mx-8 relative z-20">
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products, materials, and more..."
-                className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium px-5 py-2.5 rounded-full outline-none focus:border-brand transition-colors"
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium px-5 py-2.5 rounded-full outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all"
               />
-              <button className="absolute right-3 top-1/2 -translate-y-1/2 text-brand">
+              <button aria-label="Search" className="absolute right-3 top-1/2 -translate-y-1/2 text-brand hover:scale-110 transition-transform">
                 <Icon path={mdiMagnify} size={1} className="text-xl" />
               </button>
             </div>
@@ -109,60 +132,53 @@ export default function Header({ children }: { children?: React.ReactNode }) {
               <nav className="flex justify-center space-x-8">
                 {CATEGORY_NAMES.map(cat => (
                   <div key={cat} className="dropdown dropdown-hover static">
-                    {cat === "All Products" ? (
-                      <Link
-                        href="/categories"
-                        className="py-3 text-[13px] font-semibold tracking-wide border-b-2 transition-all border-transparent text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
-                      >
-                        {cat}
-                      </Link>
-                    ) : (
-                      <div
-                        tabIndex={0}
-                        role="button"
-                        className="py-3 text-[13px] font-semibold tracking-wide border-b-2 transition-all border-transparent text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
-                      >
-                        {cat}
-                      </div>
-                    )}
+                    <Link
+                      href={cat === "All Products" ? "/categories" : cat === "Apparel" ? "/products/apparel" : "/categories"}
+                      className="py-3 text-[13px] font-semibold tracking-wide border-b-2 transition-all border-transparent text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
+                    >
+                      {cat}
+                    </Link>
 
-                    {MEGA_MENU_DATA[cat] && (
+                    {FULL_MENU_DATA[cat] && (
                       <div
                         tabIndex={0}
                         className="dropdown-content absolute left-0 right-0 w-full bg-white shadow-mega-menu z-[100] cursor-default border-b border-slate-200"
                         style={{ top: '100%' }}
                       >
                         <div className="max-w-[1600px] mx-auto px-6 lg:px-12 py-10">
-                          <div className={`grid gap-8 ${cat === "All Products" ? 'grid-cols-4 lg:grid-cols-7' : 'grid-cols-2 lg:grid-cols-4'}`}>
-                            {MEGA_MENU_DATA[cat].map((col, idx) => (
+                          <div className={`flex flex-wrap ${cat === "All Products" ? 'justify-between' : 'justify-center gap-20 lg:gap-32'} items-start w-full px-4 lg:px-12`}>
+                            {FULL_MENU_DATA[cat].map((col, idx) => (
                               <div key={idx} className="flex flex-col space-y-4">
                                 <h4 className="font-bold text-slate-900 border-b border-slate-100 pb-2 text-sm">{col.title}</h4>
                                 <ul className="space-y-3">
-                                  {col.links.map((link, j) => (
-                                    <li key={j}>
-                                      <Link href={cat === 'Apparel' ? '/products/apparel' : '#'} className="text-slate-600 hover:text-brand text-sm transition-colors block">
-                                        {link}
-                                      </Link>
-                                    </li>
-                                  ))}
+                                  {col.links.map((link, j) => {
+                                    const itemHref = cat === 'Apparel' ? '/products/apparel' : `/categories`;
+                                    return (
+                                      <li key={j}>
+                                        <Link href={itemHref} className="text-slate-600 hover:text-brand text-sm transition-colors block focus:ring-2 focus:ring-brand/50 rounded-sm">
+                                          {link}
+                                        </Link>
+                                      </li>
+                                    );
+                                  })}
                                 </ul>
                               </div>
                             ))}
 
                             {/* Promo Graphic for Sub-menus */}
                             {cat !== "All Products" && (
-                              <div className="col-span-1 lg:col-span-1 lg:col-start-4 hidden lg:block bg-brand-light rounded-xl overflow-hidden relative">
+                              <div className="hidden lg:flex flex-col w-[280px] h-[320px] bg-brand-light rounded-xl overflow-hidden relative self-stretch">
                                 <img
-                                  src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=400&q=80"
+                                  src={PROMO_IMAGES[cat] || PROMO_IMAGES.default}
                                   alt="Promo"
                                   className="absolute inset-0 w-full h-full object-cover mix-blend-multiply opacity-50"
                                 />
                                 <div className="relative z-10 p-6 flex flex-col justify-end h-full">
                                   <span className="bg-brand text-white text-[10px] uppercase font-bold tracking-widest px-2 py-1 rounded w-fit mb-2">Offer</span>
                                   <h5 className="font-bold text-slate-900 text-lg mb-2">20% Off {cat}</h5>
-                                  <a href="#" className="text-brand font-semibold text-sm hover:underline flex items-center">
+                                  <Link href="/categories" className="text-brand font-semibold text-sm hover:underline flex items-center">
                                     Shop Sale <Icon path={mdiArrowRight} size={0.8} className="ml-1 text-base" />
-                                  </a>
+                                  </Link>
                                 </div>
                               </div>
                             )}
@@ -196,28 +212,31 @@ export default function Header({ children }: { children?: React.ReactNode }) {
           </div>
           <ul className="menu w-full p-4 gap-1 overflow-y-auto">
             <li className="mb-2">
-              <Link href="/about" className="font-semibold text-sm py-3 text-slate-800">About Us</Link>
+              <Link href="/about" onClick={closeDrawer} className="font-semibold text-sm py-3 text-slate-800 focus:bg-slate-100">About Us</Link>
             </li>
             {CATEGORY_NAMES.map(cat => (
               <li key={cat}>
                 {cat === "All Products" ? (
-                  <Link href="/categories" className="font-semibold text-sm">{cat}</Link>
-                ) : MEGA_MENU_DATA[cat] && MEGA_MENU_DATA[cat].length > 0 ? (
-                  <details>
-                    <summary className="font-semibold text-sm">{cat}</summary>
+                  <Link href="/categories" onClick={closeDrawer} className="font-semibold text-sm focus:bg-slate-100">{cat}</Link>
+                ) : FULL_MENU_DATA[cat] && FULL_MENU_DATA[cat].length > 0 ? (
+                  <details className="group">
+                    <summary className="font-semibold text-sm focus:bg-slate-100">{cat}</summary>
                     <ul>
-                      {MEGA_MENU_DATA[cat].map((section, idx) => (
+                      {FULL_MENU_DATA[cat].map((section, idx) => (
                         <li key={idx}>
                           <details>
-                            <summary className="font-medium text-[13px] text-slate-600">{section.title}</summary>
+                            <summary className="font-medium text-[13px] text-slate-600 focus:bg-slate-100">{section.title}</summary>
                             <ul>
-                              {section.links.map((link, j) => (
-                                <li key={j}>
-                                  <Link href={cat === 'Apparel' ? '/products/apparel' : '#'} className="text-slate-500 hover:text-brand text-[13px]">
-                                    {link}
-                                  </Link>
-                                </li>
-                              ))}
+                              {section.links.map((link, j) => {
+                                const itemHref = cat === 'Apparel' ? '/products/apparel' : `/categories`;
+                                return (
+                                  <li key={j}>
+                                    <Link href={itemHref} onClick={closeDrawer} className="text-slate-500 hover:text-brand focus:text-brand text-[13px] focus:bg-slate-50 block w-full">
+                                      {link}
+                                    </Link>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </details>
                         </li>
@@ -225,7 +244,7 @@ export default function Header({ children }: { children?: React.ReactNode }) {
                     </ul>
                   </details>
                 ) : (
-                  <a href="#" className="font-semibold text-sm">{cat}</a>
+                  <Link href={`/categories`} onClick={closeDrawer} className="font-semibold text-sm focus:bg-slate-100 block w-full">{cat}</Link>
                 )}
               </li>
             ))}

@@ -1,16 +1,49 @@
-import React from 'react';
+"use client";
+
+import React, { useState, use } from 'react';
 import Link from 'next/link';
 import Icon from '@mdi/react';
 import { mdiArrowLeft, mdiShareVariant, mdiClose, mdiInformationOutline, mdiUpload, mdiPencilRuler } from '@mdi/js';
 import { PRODUCTS } from '../data';
 
-export default async function ProductDetailPage({
+export default function ProductDetailPage({
   params
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = await params;
+  const { id } = use(params);
   const product = PRODUCTS.find(p => p.id === parseInt(id));
+
+  const [quantity, setQuantity] = useState(1);
+  const [orderType, setOrderType] = useState<"normal" | "bulk">("normal");
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [bulkQuantities, setBulkQuantities] = useState({ S: 0, M: 0, L: 0, XL: 0, XXL: 0 });
+
+  const [fabricColor, setFabricColor] = useState("White");
+  const [printSize, setPrintSize] = useState("4 x 4 in");
+  const [locations, setLocations] = useState(["Trivandrum"]);
+
+  const currentQuantity = orderType === "bulk"
+    ? Math.max(0, Object.values(bulkQuantities).reduce((a, b) => a + b, 0))
+    : quantity;
+
+  const handleBulkSizeChange = (size: string, val: number) => {
+    setBulkQuantities({ ...bulkQuantities, [size]: val });
+  };
+
+  const toggleSizeSelection = (size: string) => {
+    setSelectedSizes(prev =>
+      prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]
+    );
+  };
+
+  const handleRemoveLocation = (loc: string) => {
+    setLocations(locations.filter(l => l !== loc));
+  };
+
+  const handleAddLocation = () => {
+    if (!locations.includes("New Location")) setLocations([...locations, "New Location"]);
+  };
 
   if (!product) {
     return (
@@ -61,6 +94,7 @@ export default async function ProductDetailPage({
                 </h1>
                 <button
                   type="button"
+                  onClick={() => alert("Share feature coming soon!")}
                   className="btn btn-ghost btn-circle shadow-sm border border-base-200"
                   aria-label="Share options"
                 >
@@ -97,11 +131,11 @@ export default async function ProductDetailPage({
             {/* Configuration Form */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Fabric Colour */}
-              <label className="form-control w-full">
+              <label className="form-control w-full" htmlFor="fabric-color">
                 <div className="label">
                   <span className="label-text font-bold">Fabric Colour</span>
                 </div>
-                <select className="select select-bordered w-full bg-base-50">
+                <select id="fabric-color" value={fabricColor} onChange={e => setFabricColor(e.target.value)} className="select select-bordered w-full bg-base-50">
                   <option>White</option>
                   <option>Black</option>
                   <option>Navy Blue</option>
@@ -110,11 +144,11 @@ export default async function ProductDetailPage({
               </label>
 
               {/* Front Print Size */}
-              <label className="form-control w-full">
+              <label className="form-control w-full" htmlFor="print-size">
                 <div className="label">
                   <span className="label-text font-bold">Front Print Size</span>
                 </div>
-                <select className="select select-bordered w-full bg-base-50">
+                <select id="print-size" value={printSize} onChange={e => setPrintSize(e.target.value)} className="select select-bordered w-full bg-base-50">
                   <option>4 x 4 in</option>
                   <option>10 x 10 in</option>
                   <option>A4 Size</option>
@@ -122,53 +156,100 @@ export default async function ProductDetailPage({
               </label>
 
               {/* Quantity */}
-              <label className="form-control w-full md:col-span-2 md:w-1/2 md:pr-2">
+              <label className="form-control w-full md:col-span-2 md:w-1/2 md:pr-2" htmlFor="total-qty">
                 <div className="label">
                   <span className="label-text font-bold">Total Quantity</span>
+                  {orderType === "bulk" && <span className="label-text-alt text-brand">Auto-calculated</span>}
                 </div>
-                <input type="number" className="input input-bordered w-full bg-base-50" defaultValue="1" min="1" max="3000" />
+                <input
+                  id="total-qty"
+                  type="number"
+                  value={currentQuantity}
+                  onChange={e => orderType === "normal" && setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  className={`input input-bordered w-full ${orderType === "bulk" ? "bg-base-200 cursor-not-allowed opacity-70" : "bg-base-50"}`}
+                  min="1" max="3000"
+                  readOnly={orderType === "bulk"}
+                />
                 <div className="label">
                   <span className="label-text-alt text-base-content/60 leading-tight">Choose between 1 - 3000. For higher quantities, contact Sales.</span>
                 </div>
               </label>
 
-              {/* Print Location */}
-              <div className="form-control w-full md:col-span-2">
-                <div className="label">
-                  <span className="label-text font-bold">Print Location</span>
+              {/* Order Type Selection */}
+              <div className="form-control w-full md:col-span-2 mt-2">
+                <div className="label pb-2">
+                  <span className="label-text font-bold">Order Type</span>
                 </div>
-                <div className="flex gap-3 items-center flex-wrap">
-                  <div className="badge badge-primary badge-lg gap-2 py-4 px-4 font-semibold shadow-sm">
-                    Trivandrum
-                    <button className="btn btn-xs btn-circle btn-ghost hover:bg-primary-focus"><Icon path={mdiClose} size={0.6} /></button>
-                  </div>
-                  <button className="btn btn-outline btn-sm shadow-sm rounded-full px-4">Add Location +</button>
+                <div className="join w-full max-w-xs shadow-sm bg-base-200/50 p-1 rounded-lg">
+                  <input
+                    type="radio"
+                    name="orderType"
+                    aria-label="Normal Order"
+                    className="btn join-item flex-1 bg-white hover:bg-primary/10 hover:text-primary text-base-content checked:bg-primary checked:text-white checked:border-primary border-none shadow-sm h-10 min-h-0 text-sm font-semibold rounded-md transition-all"
+                    checked={orderType === "normal"}
+                    onChange={() => setOrderType("normal")}
+                  />
+                  <input
+                    type="radio"
+                    name="orderType"
+                    aria-label="Bulk Order"
+                    className="btn join-item flex-1 bg-white hover:bg-primary/10 hover:text-primary text-base-content checked:bg-primary checked:text-white checked:border-primary border-none shadow-sm h-10 min-h-0 text-sm font-semibold rounded-md transition-all"
+                    checked={orderType === "bulk"}
+                    onChange={() => setOrderType("bulk")}
+                  />
                 </div>
-              </div>
 
-              {/* Size Split */}
-              <div className="form-control w-full md:col-span-2">
-                <div className="label pb-1">
-                  <span className="label-text font-bold">Size Split Up</span>
-                </div>
-                <div className="overflow-x-auto border border-base-200 rounded-xl shadow-sm bg-base-50 mt-1">
-                  <table className="table table-xs md:table-sm w-full text-center">
-                    <thead className="bg-base-200 text-base-content">
-                      <tr>
-                        {['S', 'M', 'L', 'XL', 'XXL'].map(size => <th key={size} className="py-2 text-sm">{size}</th>)}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
+                {orderType === "normal" && (
+                  <div className="mt-6 form-control w-full">
+                    <span className="label-text font-bold mb-3 block">Select Sizes</span>
+                    <div className="flex flex-wrap gap-3">
+                      {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => toggleSizeSelection(size)}
+                          className={`btn btn-sm px-6 rounded-full border ${selectedSizes.includes(size) ? 'bg-primary text-white border-primary shadow-md hover:bg-primary/90' : 'bg-white text-base-content border-base-300 shadow-sm hover:border-primary/50'}`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {orderType === "bulk" && (
+                  <div className="mt-6 form-control w-full">
+                    <span className="label-text font-bold mb-3 block">Configure Quantities</span>
+                    <div className="overflow-x-auto p-5 border border-base-200 rounded-xl shadow-sm bg-base-50">
+                      <div className="flex gap-8 min-w-max justify-start md:justify-around">
                         {['S', 'M', 'L', 'XL', 'XXL'].map(size => (
-                          <td key={size} className="p-2">
-                            <input type="number" placeholder="0" className="input input-bordered w-full min-w-[3rem] px-1 text-center h-10 bg-base-100" />
-                          </td>
+                          <div key={size} className="flex flex-col items-center gap-3">
+                            <span className="font-bold text-base-content/70 w-10 text-center">{size}</span>
+                            <div className="join border border-base-300 shadow-sm rounded-lg bg-white h-9">
+                              <button
+                                type="button"
+                                className="join-item btn flex-1 h-full min-h-0 px-2.5 bg-base-100 hover:bg-base-200 border-none transition-colors"
+                                onClick={() => handleBulkSizeChange(size, Math.max(0, (bulkQuantities[size as keyof typeof bulkQuantities] || 0) - 1))}
+                              ><span className="text-lg font-medium opacity-70">-</span></button>
+                              <input
+                                type="number"
+                                value={bulkQuantities[size as keyof typeof bulkQuantities] || 0}
+                                onChange={e => handleBulkSizeChange(size, parseInt(e.target.value) || 0)}
+                                className="join-item input input-sm w-12 text-center px-0 border-none bg-base-50 h-full !outline-none font-semibold text-base-content"
+                                min="0"
+                              />
+                              <button
+                                type="button"
+                                className="join-item btn flex-1 h-full min-h-0 px-2.5 bg-base-100 hover:bg-base-200 border-none transition-colors"
+                                onClick={() => handleBulkSizeChange(size, (bulkQuantities[size as keyof typeof bulkQuantities] || 0) + 1)}
+                              ><span className="text-lg font-medium opacity-70">+</span></button>
+                            </div>
+                          </div>
                         ))}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -179,8 +260,10 @@ export default async function ProductDetailPage({
               <div className="stats shadow-sm border border-base-200 bg-base-50 flex-1">
                 <div className="stat">
                   <div className="stat-title font-medium text-base-content/70">Total Price</div>
-                  <div className="stat-value text-primary py-1">{product.price}</div>
-                  <div className="stat-desc text-base-content/70">inclusive of all taxes, 1 Qty</div>
+                  <div className="stat-value text-primary py-1">
+                    {`₹${(parseFloat(product.price.replace(/[^0-9.]/g, '')) * Math.max(1, currentQuantity)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                  </div>
+                  <div className="stat-desc text-base-content/70">inclusive of all taxes, {currentQuantity} Qty</div>
                   <div className="stat-actions mt-2">
                     <button className="btn btn-xs btn-ghost text-primary px-0 hover:bg-transparent hover:underline">Bulk Discounts? Enquire Now</button>
                   </div>
