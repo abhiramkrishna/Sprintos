@@ -151,7 +151,7 @@ export default function CategoriesPage() {
             <div className="h-1.5 w-20 bg-brand rounded-full"></div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
             {CATEGORIES.map((category, index) => (
               <div key={index} className="card bg-base-100 shadow-md border border-base-200 hover:shadow-xl transition-all duration-300">
                 <figure className="px-6 pt-6">

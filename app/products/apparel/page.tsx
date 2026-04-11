@@ -11,6 +11,7 @@ export default function ApparelProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState("All Apparel");
   const [sortBy, setSortBy] = useState("Featured");
   const [currentPage, setCurrentPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
   
   const ITEMS_PER_PAGE = 6;
 
@@ -60,8 +61,18 @@ export default function ApparelProductsPage() {
       <div className="max-w-[1600px] mx-auto px-6 lg:px-12 py-12">
         <div className="flex flex-col lg:flex-row gap-10">
 
+          {/* Mobile Filter Toggle */}
+          <div className="lg:hidden w-full mb-2">
+            <button 
+              className="btn btn-outline btn-block rounded-xl border-slate-200 text-slate-700 bg-white" 
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <Icon path={mdiFilterVariant} size={0.8} /> {showFilters ? 'Hide Filters' : 'Show Filters'}
+            </button>
+          </div>
+
           {/* Sidebar / Filters (Left) */}
-          <aside className="w-full lg:w-72 flex-shrink-0">
+          <aside className={`w-full lg:w-72 flex-shrink-0 ${showFilters ? 'block' : 'hidden'} lg:block`}>
             <div className="sticky top-28 bg-white rounded-2xl shadow-sm border border-slate-100 p-2">
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between mb-2">
                 <h2 className="font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -125,7 +136,7 @@ export default function ApparelProductsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-6">
               {paginatedProducts.length > 0 ? paginatedProducts.map(product => (
                 <div key={product.id} className="card bg-white w-full shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden group flex flex-col h-full">
                   <figure className="relative h-64 overflow-hidden bg-slate-100">
