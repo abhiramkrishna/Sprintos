@@ -52,9 +52,9 @@ export default function ProductDetailPage({
   return (
     <main className="flex-1 w-full bg-base-200 min-h-screen pb-20 relative z-0">
       {/* Breadcrumbs */}
-      <div className="bg-base-100 border-b border-base-300 py-4 px-6 lg:px-12">
+      <div className="bg-base-100 border-b border-base-300 py-2 sm:py-4 px-6 lg:px-12">
         <div className="max-w-[1600px] mx-auto">
-          <div className="breadcrumbs text-sm">
+          <div className="breadcrumbs text-xs sm:text-sm overflow-x-auto no-scrollbar">
             <ul>
               <li><Link href="/">Home</Link></li>
               <li><Link href="/categories">Categories</Link></li>

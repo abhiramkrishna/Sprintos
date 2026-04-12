@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Logo from "./ui/Logo";
 import Icon from '@mdi/react';
@@ -81,10 +82,22 @@ const FULL_MENU_DATA: Record<string, { title: string; links: string[] }[]> = {
 
 export default function Header({ children }: { children?: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const pathname = usePathname();
+
+  // Close menus when route changes
+  useEffect(() => {
+    setActiveDropdown(null);
+    closeDrawer();
+  }, [pathname]);
 
   const closeDrawer = () => {
     const drawer = document.getElementById('mobile-menu-drawer') as HTMLInputElement | null;
     if (drawer) drawer.checked = false;
+    
+    // Also collapse all menu accordions
+    const details = document.querySelectorAll('.drawer-side details');
+    details.forEach(detail => detail.removeAttribute('open'));
   };
 
   return (
@@ -131,9 +144,15 @@ export default function Header({ children }: { children?: React.ReactNode }) {
             <div className="max-w-[1600px] mx-auto px-6 lg:px-12">
               <nav className="flex justify-center space-x-8">
                 {CATEGORY_NAMES.map(cat => (
-                  <div key={cat} className="dropdown dropdown-hover static">
+                  <div 
+                    key={cat} 
+                    className={`dropdown static ${activeDropdown === cat ? 'dropdown-open' : ''}`}
+                    onMouseEnter={() => setActiveDropdown(cat)}
+                    onMouseLeave={() => setActiveDropdown(null)}
+                  >
                     <Link
                       href={cat === "All Products" ? "/categories" : cat === "Apparel" ? "/products/apparel" : "/categories"}
+                      onClick={() => setActiveDropdown(null)}
                       className="py-3 text-[13px] font-semibold tracking-wide border-b-2 transition-all border-transparent text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
                     >
                       {cat}
@@ -155,7 +174,11 @@ export default function Header({ children }: { children?: React.ReactNode }) {
                                     const itemHref = cat === 'Apparel' ? '/products/apparel' : `/categories`;
                                     return (
                                       <li key={j}>
-                                        <Link href={itemHref} className="text-slate-600 hover:text-brand text-sm transition-colors block focus:ring-2 focus:ring-brand/50 rounded-sm">
+                                        <Link 
+                                          href={itemHref} 
+                                          onClick={() => setActiveDropdown(null)}
+                                          className="text-slate-600 hover:text-brand text-sm transition-colors block focus:ring-2 focus:ring-brand/50 rounded-sm"
+                                        >
                                           {link}
                                         </Link>
                                       </li>
@@ -176,7 +199,7 @@ export default function Header({ children }: { children?: React.ReactNode }) {
                                 <div className="relative z-10 p-6 flex flex-col justify-end h-full">
                                   <span className="bg-brand text-white text-[10px] uppercase font-bold tracking-widest px-2 py-1 rounded w-fit mb-2">Offer</span>
                                   <h5 className="font-bold text-slate-900 text-lg mb-2">20% Off {cat}</h5>
-                                  <Link href="/categories" className="text-brand font-semibold text-sm hover:underline flex items-center">
+                                  <Link href="/categories" onClick={() => setActiveDropdown(null)} className="text-brand font-semibold text-sm hover:underline flex items-center">
                                     Shop Sale <Icon path={mdiArrowRight} size={0.8} className="ml-1 text-base" />
                                   </Link>
                                 </div>

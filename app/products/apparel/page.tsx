@@ -9,16 +9,19 @@ import { APPAREL_CATEGORIES, PRODUCTS } from './data';
 
 export default function ApparelProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState("All Apparel");
+  const [openAccordion, setOpenAccordion] = useState<string>("T-Shirts");
   const [sortBy, setSortBy] = useState("Featured");
-  const [currentPage, setCurrentPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
-  
-  const ITEMS_PER_PAGE = 6;
 
   const filteredProducts = useMemo(() => {
     let result = PRODUCTS;
     if (selectedCategory !== "All Apparel") {
-       result = result.filter(p => p.category === selectedCategory);
+       const parentCat = APPAREL_CATEGORIES.find(c => c.name === selectedCategory);
+       if (parentCat) {
+          result = result.filter(p => parentCat.subcategories.includes(p.category));
+       } else {
+          result = result.filter(p => p.category === selectedCategory);
+       }
     }
     
     switch (sortBy) {
@@ -34,21 +37,12 @@ export default function ApparelProductsPage() {
     return result;
   }, [selectedCategory, sortBy]);
 
-  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE) || 1;
-  const paginatedProducts = filteredProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
-
-  const handlePageChange = (page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
 
   return (
     <main className="flex-1 w-full bg-slate-50 relative z-0">
-      <div className="bg-white border-b border-slate-100 py-4 px-6 lg:px-12">
+      <div className="bg-white border-b border-slate-100 py-2 sm:py-4 px-6 lg:px-12">
         <div className="max-w-[1600px] mx-auto">
-          <div className="breadcrumbs text-sm">
+          <div className="breadcrumbs text-xs sm:text-sm overflow-x-auto no-scrollbar">
             <ul>
               <li><Link href="/">Home</Link></li>
               <li><Link href="/categories">Categories</Link></li>
@@ -83,7 +77,7 @@ export default function ApparelProductsPage() {
               <ul className="menu bg-base-200 rounded-box w-full">
                 <li>
                   <button 
-                    onClick={() => { setSelectedCategory("All Apparel"); setCurrentPage(1); }}
+                    onClick={() => { setSelectedCategory("All Apparel"); }}
                     className={selectedCategory === "All Apparel" ? "active" : ""}
                   >
                     All Apparel
@@ -91,14 +85,26 @@ export default function ApparelProductsPage() {
                 </li>
                 {APPAREL_CATEGORIES.map((cat, idx) => (
                   <li key={idx}>
-                    <details open>
-                      <summary className="font-bold">{cat.name}</summary>
+                    <details 
+                      open={openAccordion === cat.name}
+                    >
+                      <summary 
+                        className={`font-bold cursor-pointer transition-colors ${selectedCategory === cat.name ? "text-brand" : "text-slate-700 hover:text-slate-900"}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          // Clicking parent always opens it, keeps it open, and selects it as a filter
+                          setOpenAccordion(cat.name);
+                          setSelectedCategory(cat.name);
+                        }}
+                      >
+                        {cat.name}
+                      </summary>
                       <ul>
                         {cat.subcategories.map((sub, i) => (
                           <li key={i}>
                             <button 
-                              onClick={() => { setSelectedCategory(sub); setCurrentPage(1); }}
-                              className={selectedCategory === sub ? "active" : ""}
+                              onClick={() => { setSelectedCategory(sub); }}
+                              className={selectedCategory === sub ? "active focus:!bg-brand" : ""}
                             >
                               {sub}
                             </button>
@@ -125,7 +131,7 @@ export default function ApparelProductsPage() {
                 <select 
                   id="sort-by"
                   value={sortBy}
-                  onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => { setSortBy(e.target.value); }}
                   className="select select-bordered select-sm w-full max-w-xs bg-white text-slate-700 font-medium border-slate-200"
                 >
                   <option>Featured</option>
@@ -137,7 +143,7 @@ export default function ApparelProductsPage() {
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-6">
-              {paginatedProducts.length > 0 ? paginatedProducts.map(product => (
+              {filteredProducts.length > 0 ? filteredProducts.map(product => (
                 <div key={product.id} className="card bg-white w-full shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden group flex flex-col h-full rounded-2xl relative">
                   <figure className="relative h-48 sm:h-64 overflow-hidden bg-slate-50">
                     <Link href={`/products/apparel/${product.id}`} className="w-full h-full block">
@@ -184,36 +190,6 @@ export default function ApparelProductsPage() {
               )}
             </div>
 
-            {/* Dynamic Pagination */}
-            {totalPages > 1 && (
-              <div className="flex justify-center mt-16 mb-8 mt-auto">
-                <nav aria-label="Pagination" className="join shadow-sm border border-slate-100 rounded-lg">
-                  <button 
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="join-item btn btn-sm bg-white text-slate-600 hover:bg-slate-50 border-r border-slate-100 disabled:opacity-50"
-                  >
-                    «
-                  </button>
-                  {Array.from({ length: totalPages }).map((_, i) => (
-                    <button 
-                      key={i} 
-                      onClick={() => handlePageChange(i + 1)}
-                      className={`join-item btn btn-sm border-none ${currentPage === i + 1 ? 'bg-brand text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
-                  <button 
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="join-item btn btn-sm bg-white text-slate-600 hover:bg-slate-50 border-l border-slate-100 disabled:opacity-50"
-                  >
-                    »
-                  </button>
-                </nav>
-              </div>
-            )}
 
           </div>
 

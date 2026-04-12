@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+"use client";
 import React from 'react';
 import Icon from '@mdi/react';
 import { mdiArrowRight, mdiLayersOutline, mdiTshirtVOutline, mdiCameraOutline, mdiNotebookOutline, mdiPackageVariantClosed, mdiMonitorCellphone, mdiGiftOutline, mdiCupOutline } from '@mdi/js';
@@ -9,64 +9,64 @@ const CATEGORIES = [
     title: "Apparel",
     description: "Custom t-shirts, hoodies, and professional workwear tailored for your brand.",
     icon: mdiTshirtVOutline,
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
-    color: "bg-blue-500",
+    color: "bg-[#e1f0ff]",
+    pillColor: "bg-[#cce5ff]",
     links: ["Short Sleeve", "Long Sleeve", "V-Neck", "Performance", "Hoodies", "Jackets"]
   },
   {
     title: "Photo Gifts",
     description: "Preserve your most cherished memories with high-quality custom photo prints and gifts.",
     icon: mdiCameraOutline,
-    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80",
-    color: "bg-pink-500",
+    color: "bg-[#ffebd6]",
+    pillColor: "bg-[#ffdab8]",
     links: ["Canvas Prints", "Metal Prints", "Acrylic", "Photo Books", "Wall Calendars"]
   },
   {
     title: "Stationery",
     description: "Professional business cards, flyers, and marketing materials that make an impact.",
     icon: mdiNotebookOutline,
-    image: "https://i.ibb.co/fzTJ5CYS/school-stationery-with-accessories.jpg",
-    color: "bg-indigo-500",
+    color: "bg-[#e9e0fb]",
+    pillColor: "bg-[#d4c1f9]",
     links: ["Business Cards", "Flyers", "Postcards", "Brochures", "Letterheads"]
   },
   {
     title: "Packaging",
     description: "Custom boxes, labels, and shipping materials designed to protect and impress.",
     icon: mdiPackageVariantClosed,
-    image: "https://i.ibb.co/wrFTKtGL/packaging.jpg",
-    color: "bg-orange-500",
+    color: "bg-[#dcf4e6]",
+    pillColor: "bg-[#c2edda]",
     links: ["Mailer Boxes", "Product Boxes", "Shipping Boxes", "Roll Labels", "Sheet Stickers"]
   },
   {
     title: "Signage",
     description: "Bold banners, yard signs, and aluminum displays for maximum visibility.",
     icon: mdiLayersOutline,
-    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
-    color: "bg-emerald-500",
+    color: "bg-[#ffe1e8]",
+    pillColor: "bg-[#ffcbd5]",
     links: ["Vinyl Banners", "Retractable Banners", "Yard Signs", "Aluminum Signs"]
   },
   {
     title: "Corporate Gifts",
     description: "Premium branded merchandise for employees, clients, and partners.",
     icon: mdiGiftOutline,
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-    color: "bg-amber-500",
+    color: "bg-[#fff2cc]",
+    pillColor: "bg-[#ffe699]",
     links: ["Power Banks", "USB Drives", "Speakers", "Pens", "Notebooks", "Padfolios"]
   },
   {
     title: "Drinkware",
     description: "Customized mugs, water bottles, and tumblers for home or office.",
     icon: mdiCupOutline,
-    image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
-    color: "bg-cyan-500",
+    color: "bg-[#d6f5f5]",
+    pillColor: "bg-[#adf0f0]",
     links: ["Ceramic Mugs", "Travel Mugs", "Water Bottles", "Insulated Bottles"]
   },
   {
     title: "Technology",
     description: "Branded tech accessories and electronic gifts for the modern workplace.",
     icon: mdiMonitorCellphone,
-    image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80",
-    color: "bg-slate-700",
+    color: "bg-[#e2e8f0]",
+    pillColor: "bg-[#cbd5e1]",
     links: ["Phone Cases", "Laptop Sleeves", "Mouse Pads", "Wireless Chargers"]
   }
 ];
@@ -98,7 +98,10 @@ export default function CategoriesPage() {
                 From corporate branding to personalized gifts, discover our wide range of professional printing services designed to elevate your brand.
               </p>
               <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-                <button className="btn btn-primary btn-lg px-8 rounded-full">
+                <button 
+                  onClick={() => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' })} 
+                  className="btn btn-primary btn-lg px-8 rounded-full"
+                >
                   Request a Quote
                 </button>
                 <button className="btn btn-outline border-slate-700 text-white hover:bg-slate-800 btn-lg px-8 rounded-full">
@@ -132,9 +135,9 @@ export default function CategoriesPage() {
       </section>
 
       {/* Breadcrumbs */}
-      <div className="bg-slate-50 border-b border-slate-100 py-4 px-6 lg:px-12">
+      <div className="bg-slate-50 border-b border-slate-100 py-2 sm:py-4 px-6 lg:px-12">
         <div className="max-w-7xl mx-auto">
-          <div className="breadcrumbs text-sm">
+          <div className="breadcrumbs text-xs sm:text-sm overflow-x-auto no-scrollbar">
             <ul>
               <li><Link href="/">Home</Link></li>
               <li>Categories</li>
@@ -151,37 +154,35 @@ export default function CategoriesPage() {
             <div className="h-1.5 w-20 bg-brand rounded-full"></div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
             {CATEGORIES.map((category, index) => (
-              <div key={index} className="card bg-base-100 shadow-md border border-base-200 hover:shadow-xl transition-all duration-300">
-                <figure className="px-6 pt-6">
-                  <div className="relative w-full aspect-video overflow-hidden rounded-xl">
-                    <img
-                      src={category.image}
-                      alt={`${category.title} Category`}
-                      loading="lazy"
-                      className="w-full h-full object-cover" />
-                  </div>
-                </figure>
-                <div className="card-body items-center text-center p-6">
-                  <h2 className="card-title text-2xl font-bold text-base-content">{category.title}</h2>
-                  <p className="text-base-content/70 text-sm line-clamp-2 mb-2">{category.description}</p>
-
-                  <div className="flex flex-wrap justify-center gap-2 mb-4">
-                    {category.links.slice(0, 3).map((link, i) => (
-                      <span key={i} className="badge badge-ghost text-[10px] font-semibold">{link}</span>
+              <div key={index} className="bg-white rounded-[24px] p-2 shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                <div className={`rounded-[20px] p-4 sm:p-6 lg:p-8 flex flex-col flex-1 min-h-[220px] sm:min-h-[300px] ${category.color}`}>
+                  <h2 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight leading-tight mb-2 sm:mb-3">
+                    {category.title}
+                  </h2>
+                  <p className="text-slate-800 text-[10px] sm:text-sm font-medium leading-tight sm:leading-relaxed max-w-[95%]">
+                    {category.description}
+                  </p>
+                  
+                  <div className="flex flex-wrap gap-1 sm:gap-2 mt-auto pt-4 sm:pt-8">
+                    {category.links.slice(0, 4).map((link, i) => (
+                      <span key={i} className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-full text-[8px] sm:text-[11px] lg:text-xs font-bold text-slate-800 tracking-wide ${category.pillColor}`}>
+                        {link}
+                      </span>
                     ))}
                   </div>
+                </div>
 
-                  <div className="card-actions w-full mt-2">
-                    <Link
-                      href={category.title === 'Apparel' ? '/products/apparel' : `/categories`}
-                      className="btn btn-primary btn-block rounded-lg shadow-sm"
-                    >
-                      View Catalog
-                      <Icon path={mdiArrowRight} size={0.6} />
-                    </Link>
-                  </div>
+                <div className="flex justify-between items-center px-3 sm:px-4 py-2 sm:py-4">
+                  <span className="font-bold text-slate-900 text-xs sm:text-sm lg:text-base tracking-wide">Explore</span>
+                  <Link
+                    href={category.title === 'Apparel' ? '/products/apparel' : `/categories`}
+                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors"
+                  >
+                    <Icon path={mdiArrowRight} size={0.6} className="text-slate-900 sm:hidden" />
+                    <Icon path={mdiArrowRight} size={0.8} className="text-slate-900 hidden sm:block" />
+                  </Link>
                 </div>
               </div>
             ))}
