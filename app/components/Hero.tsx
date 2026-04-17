@@ -7,9 +7,7 @@ import React, {
   useMemo,
   KeyboardEvent,
 } from "react";
-import Link from 'next/link';
-import Icon from "@mdi/react";
-import { mdiArrowRight } from "@mdi/js";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import InteractiveBackground from "./InteractiveBackground";
@@ -156,7 +154,7 @@ const StampCard = ({
       onKeyDown={handleKeyDown}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`absolute left-1/2 top-1/2 w-[240px] h-[288px] origin-bottom focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand rounded-[14px] ${isActive ? "cursor-default" : "cursor-pointer"}`}
+      className="absolute left-1/2 top-1/2 w-[240px] h-[288px] origin-bottom focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand rounded-[14px] cursor-pointer"
       style={{ opacity: 0 }} // Start hidden to prevent flash
     >
       {/* Postage stamp SVG border */}
@@ -257,6 +255,7 @@ const StampCard = ({
 };
 
 export default function Hero() {
+  const router = useRouter();
   const [activeIdx, setActiveIdx] = useState(3);
   const autoRef = useRef<NodeJS.Timeout | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -281,8 +280,14 @@ export default function Hero() {
   }, []);
 
   const handleCardClick = (idx: number) => {
-    setActiveIdx(idx);
-    startAuto();
+    if (idx === activeIdx) {
+      const label = HERO_CARDS[idx].label;
+      const href = label === "All Products" ? "/categories" : label === "Apparel" ? "/products/apparel" : "/categories";
+      router.push(href);
+    } else {
+      setActiveIdx(idx);
+      startAuto();
+    }
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -395,32 +400,6 @@ export default function Hero() {
         ))}
       </div>
 
-      {/* Active card CTA */}
-      <div className="mt-6 md:mt-8 relative z-10 flex flex-col items-center gap-[14px]">
-        <Link
-          href={HERO_CARDS[activeIdx]?.label === "All Products" ? "/categories" : HERO_CARDS[activeIdx]?.label === "Apparel" ? "/products/apparel" : "/categories"}
-          aria-label={`Shop ${HERO_CARDS[activeIdx]?.label}`}
-          className="inline-flex items-center gap-2 text-white font-bold text-[15px] px-8 py-3.5 rounded-full transition-all duration-300 tracking-tight no-underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-brand hover:-translate-y-1 hover:scale-105"
-          style={{
-            background: HERO_CARDS[activeIdx]?.color || "#2D9ED8",
-            boxShadow: `0 12px 30px -8px ${HERO_CARDS[activeIdx]?.color || "#2D9ED8"}66`,
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.boxShadow = `0 18px 40px -8px ${HERO_CARDS[activeIdx]?.color || "#2D9ED8"}80`;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = `0 12px 30px -8px ${HERO_CARDS[activeIdx]?.color || "#2D9ED8"}66`;
-          }}
-        >
-          Shop {HERO_CARDS[activeIdx]?.label}
-          <Icon
-            path={mdiArrowRight}
-            size={1}
-            className="text-xl"
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
     </section>
   );
 }

@@ -11,7 +11,7 @@ export default function Footer() {
   const SOCIAL_LINKS = [
     {
       name: "WhatsApp",
-      href: "https://wa.me/918139810721",
+      href: "https://api.whatsapp.com/send/?phone=918139810721&text&type=phone_number&app_absent=0",
       icon: mdiWhatsapp,
       hoverBg: "hover:bg-green-500",
     },

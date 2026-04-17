@@ -96,7 +96,15 @@ export default function ProductDetailPage({
                   <Icon path={mdiShareVariant} size={0.9} />
                 </button>
               </div>
-              <p className="text-2xl text-primary font-bold">{product.price}</p>
+              <p className="text-2xl text-primary font-bold hidden">{product.price}</p>
+              <a 
+                href={`https://api.whatsapp.com/send/?phone=918139810721&text=${encodeURIComponent(`Hey, I would like to Enquire about ${product.title}`)}&type=phone_number&app_absent=0`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary mt-2 w-fit px-8 rounded-full shadow-lg text-[15px]"
+              >
+                Get Quote
+              </a>
             </div>
 
             {/* Description & Details */}
@@ -356,7 +364,7 @@ export default function ProductDetailPage({
                 </div>
                 <div className="space-y-1">
                   <h3 className="font-bold text-sm sm:text-base text-base-content line-clamp-1 group-hover:text-primary transition-colors">{recommended.title}</h3>
-                  <p className="text-primary font-black text-sm sm:text-lg">{recommended.price}</p>
+                  <p className="text-primary font-black text-sm sm:text-lg hidden">{recommended.price}</p>
                 </div>
               </Link>
             ))}
