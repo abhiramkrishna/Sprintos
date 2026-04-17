@@ -98,8 +98,8 @@ export default function CategoriesPage() {
                 From corporate branding to personalized gifts, discover our wide range of professional printing services designed to elevate your brand.
               </p>
               <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-                <button 
-                  onClick={() => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' })} 
+                <button
+                  onClick={() => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' })}
                   className="btn btn-primary btn-lg px-8 rounded-full"
                 >
                   Request a Quote
@@ -164,7 +164,7 @@ export default function CategoriesPage() {
                   <p className="text-slate-800 text-[10px] sm:text-sm font-medium leading-tight sm:leading-relaxed max-w-[95%]">
                     {category.description}
                   </p>
-                  
+
                   <div className="flex flex-wrap gap-1 sm:gap-2 mt-auto pt-4 sm:pt-8">
                     {category.links.slice(0, 4).map((link, i) => (
                       <span key={i} className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-full text-[8px] sm:text-[11px] lg:text-xs font-bold text-slate-800 tracking-wide ${category.pillColor}`}>
